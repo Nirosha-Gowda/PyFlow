@@ -16,6 +16,27 @@ def get_db_connection():
     connection.row_factory = sqlite3.Row
     return connection
 
+def init_db():
+    connection = get_db_connection()
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS services (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            url TEXT NOT NULL,
+            status TEXT DEFAULT 'Not Checked',
+            response_time REAL DEFAULT 0,
+            status_code INTEGER DEFAULT 0,
+            last_checked TEXT DEFAULT 'Never'
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
+
+init_db()
+
 
 
 def check_service(service_id):

@@ -17,24 +17,6 @@ def get_db_connection():
     return connection
 
 
-def init_db():
-    connection = get_db_connection()
-
-    connection.execute("""
-        CREATE TABLE IF NOT EXISTS services (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            url TEXT NOT NULL,
-            status TEXT DEFAULT 'Not Checked',
-            response_time REAL DEFAULT 0,
-            status_code INTEGER DEFAULT 0,
-            last_checked TEXT DEFAULT 'Never'
-        )
-    """)
-
-    connection.commit()
-    connection.close()
-
 
 def check_service(service_id):
     connection = get_db_connection()
@@ -206,7 +188,6 @@ def health():
 
 
 if __name__ == "__main__":
-    init_db()
 
     threading.Timer(
         1.5,

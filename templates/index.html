@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>PyFlow - Service Health Monitor</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+
+        .brand p {
+            margin-top: 8px;
+            color: #94a3b8;
+        }
+
+        .live {
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: #052e16;
+            color: #4ade80;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: #1e293b;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+        }
+
+        button,
+        .button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            background: #2563eb;
+            color: white;
+        }
+
+        .check-all {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .service {
+            display: grid;
+            grid-template-columns: 1.5fr 2fr 100px 100px 160px 80px;
+            gap: 12px;
+            align-items: center;
+            padding: 17px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .service:last-child {
+            border-bottom: none;
+        }
+
+        .service-name {
+            font-weight: bold;
+        }
+
+        .url {
+            color: #94a3b8;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .up {
+            color: #4ade80;
+        }
+
+        .down {
+            color: #f87171;
+        }
+
+        .unknown {
+            color: #facc15;
+        }
+
+        .response {
+            color: #cbd5e1;
+        }
+
+        .time {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 850px) {
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .service {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            header {
+                align-items: flex-start;
+                gap: 15px;
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <div class="brand">
+
+            <h1>PyFlow</h1>
+
+            <p>
+                Lightweight Service Health Monitor
+            </p>
+
+        </div>
+
+        <div class="live">
+            ● Monitoring Active
+        </div>
+
+    </header>
+
+
+    <section class="stats">
+
+        <div class="stat">
+
+            <div class="stat-label">
+                MONITORED SERVICES
+            </div>
+
+            <div class="stat-value">
+                {{ total }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-label">
+                HEALTHY
+            </div>
+
+            <div class="stat-value up">
+                {{ healthy }}
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="stat-label">
+                DOWN
+            </div>
+
+            <div class="stat-value down">
+                {{ down }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h2>Add Service</h2>
+
+        <form action="/add" method="POST">
+
+            <input
+                type="text"
+                name="name"
+                placeholder="Service name"
+                required
+            >
+
+            <input
+                type="url"
+                name="url"
+                placeholder="https://example.com"
+                required
+            >
+
+            <button type="submit">
+                Add Service
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="panel">
+
+        <a
+            href="/check-all"
+            class="button check-all"
+        >
+            Check All Services
+        </a>
+
+
+        <h2>Service Status</h2>
+
+
+        {% if services %}
+
+            {% for service in services %}
+
+            <div class="service">
+
+                <div class="service-name">
+                    {{ service["name"] }}
+                </div>
+
+                <div class="url">
+                    {{ service["url"] }}
+                </div>
+
+                <div class="status
+                    {% if service['status'] == 'UP' %}
+                        up
+                    {% elif service['status'] == 'DOWN' %}
+                        down
+                    {% else %}
+                        unknown
+                    {% endif %}
+                ">
+
+                    ● {{ service["status"] }}
+
+                </div>
+
+                <div class="response">
+
+                    {% if service["response_time"] %}
+                        {{ service["response_time"] }} ms
+                    {% else %}
+                        --
+                    {% endif %}
+
+                </div>
+
+                <div class="time">
+
+                    {{ service["last_checked"] }}
+
+                </div>
+
+                <div>
+
+                    <form
+                        action="/delete/{{ service['id'] }}"
+                        method="POST"
+                    >
+
+                        <button
+                            type="submit"
+                            class="delete"
+                        >
+                            Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty">
+
+                No services are being monitored yet.
+                Add a service above to get started.
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+</body>
+
+</html>
